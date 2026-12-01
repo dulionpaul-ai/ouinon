@@ -76,3 +76,9 @@ les questions et le bilan pour le coach).
 - Base en version 10 (`depart`) : une ancienne tâche avec des jours garde
   l'intervalle, sa prochaine fois est le prochain de ses jours.
 - APK n° 42 (2.0.0+42) envoyé à Paul le 27/11/2026.
+
+## 1/12/2026 : le pense-bête (2.0.0+43)
+
+- Paul : « un pense-bête pour demain à 11 h, renseigné une seule fois ».
+  Troisième choix de « Quand » : **Une fois**, date au calendrier.
+  Enregistré comme intervalle 1 (pas de changement de base).

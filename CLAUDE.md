@@ -74,9 +74,11 @@ Wavents.
 - De gauche à droite, toujours la moins bonne réponse à gauche et la
   meilleure à droite (notification, boutons). Dans une liste verticale,
   la meilleure en haut.
-- **Quand**, d'une seule des deux façons (Paul, 27/11/2026) : **certains
-  jours** fixes, ou **tous les N jours** (une tâche, avec « Prochaine
-  fois ») ; faite un autre jour, une tâche se recale sur ce jour
+- **Quand**, d'une seule des trois façons (Paul, 27/11 et 1/12/2026) :
+  **certains jours** fixes, **tous les N jours** (une tâche, avec
+  « Prochaine fois » ; faite un autre jour, elle se recale sur ce jour),
+  ou **une fois** (un pense-bête, date au calendrier ; il revient chaque
+  jour tant qu'il n'est pas fait, puis rejoint « En pause »)
   (`utils/frequence.dart`). On peut répondre à une question un jour où
   elle n'est pas prévue (« Pas aujourd'hui »).
 - Une question sans aucun jour est en pause : elle ne sonne jamais, son

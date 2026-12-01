@@ -11,6 +11,11 @@ import 'jour.dart';
 bool poseeLe(Question q, DateTime jour, Reponses reponses) {
   if (q.enPause) return false;
   if (reponses.containsKey(cleJour(jour))) return true;
+  if (q.uneFois) {
+    final le = q.depart;
+    if (le == null) return false;
+    return !jour.isBefore(le) && faiteLe(q, reponses, avant: jour) == null;
+  }
   if (!q.tache) return q.revientLe(jour.weekday);
   final e = echeance(q, jour, reponses);
   return e == null || !jour.isBefore(e);
@@ -34,6 +39,28 @@ DateTime? echeance(Question q, DateTime jour, Reponses reponses) {
   return depart;
 }
 
+/// Pour un pense-bête : le jour où il a été fait (meilleure réponse, à
+/// partir de sa date), avant [avant] s'il est donné ; nul sinon.
+DateTime? faiteLe(Question q, Reponses reponses, {DateTime? avant}) {
+  final le = q.depart;
+  if (le == null) return null;
+  final jours = [
+    for (final MapEntry(key: j, value: c) in reponses.entries)
+      if (c == 0) jourDepuisCle(j),
+  ]..sort();
+  for (final j in jours) {
+    if (j.isBefore(le)) continue;
+    if (avant != null && !j.isBefore(avant)) return null;
+    return j;
+  }
+  return null;
+}
+
+/// Un pense-bête fait avant [aujourdhui] : terminé, rangé avec les
+/// questions en pause.
+bool terminee(Question q, DateTime aujourdhui, Reponses reponses) =>
+    q.uneFois && faiteLe(q, reponses, avant: jourDe(aujourdhui)) != null;
+
 /// Le prochain jour où [q] est posée, à partir de [aujourdhui] compris
 /// (nul : en pause, ou rien dans l'année).
 DateTime? prochainJour(Question q, DateTime aujourdhui, Reponses reponses) {
@@ -48,7 +75,7 @@ DateTime? prochainJour(Question q, DateTime aujourdhui, Reponses reponses) {
 /// Pour une tâche pas posée [aujourdhui] : dans combien de jours elle
 /// revient (nul si elle est posée, ou sans intervalle).
 int? revientDans(Question q, DateTime aujourdhui, Reponses reponses) {
-  if (!q.tache) return null;
+  if (!q.tache && !q.uneFois) return null;
   final j = prochainJour(q, aujourdhui, reponses);
   if (j == null) return null;
   final n = ecartJours(jourDe(aujourdhui), j);
@@ -83,6 +110,12 @@ int? revientDans(Question q, DateTime aujourdhui, Reponses reponses) {
 /// 5 jours · en semaine »…
 String frequenceFr(Question q) {
   if (q.enPause) return 'En pause';
+  if (q.uneFois) {
+    final le = q.depart;
+    return le == null
+        ? 'Une fois'
+        : 'Le ${joursCourts[le.weekday - 1]} ${dateCourte(le)}';
+  }
   if (!q.tache) return joursFr(q.jours);
   return 'Tous les ${q.intervalle} jours';
 }

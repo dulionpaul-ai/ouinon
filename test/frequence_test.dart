@@ -68,6 +68,35 @@ void main() {
     expect(poseeLe(hyrox, jour(7), r), isTrue); // lundi suivant, toujours
   });
 
+  test('un pense-bête : son jour, puis chaque jour tant que pas fait', () {
+    final garage = Question(
+      id: 4,
+      texte: 'Appeler le garage ?',
+      reponses: const ['Fait', 'Pas fait'],
+      heure: 11 * 60,
+      jours: Question.tousLesJours,
+      intervalle: 1,
+      depart: jour(2), // mercredi 25
+    );
+    expect(garage.uneFois, isTrue);
+    expect(poseeLe(garage, jour(1), {}), isFalse);
+    expect(poseeLe(garage, jour(2), {}), isTrue);
+    expect(revientDans(garage, lundi, {}), 2);
+    expect(frequenceFr(garage), 'Le mer. 25/11');
+    // « Pas fait » mercredi : revient jeudi ; « Fait » jeudi : fini.
+    final r = {'2026-11-25': 1, '2026-11-26': 0};
+    expect(poseeLe(garage, jour(3), r), isTrue);
+    expect(poseeLe(garage, jour(4), r), isFalse);
+    expect(terminee(garage, jour(3), r), isFalse); // le jour même, visible
+    expect(terminee(garage, jour(4), r), isTrue);
+    final plan = planifie(
+      questions: [garage],
+      reponses: {4: r},
+      maintenant: DateTime(2026, 11, 26, 12),
+    );
+    expect(plan.notifs, isEmpty);
+  });
+
   test('les notifications d\'une tâche', () {
     final plan = planifie(
       questions: [_plantes],

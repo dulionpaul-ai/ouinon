@@ -156,6 +156,22 @@ void main() {
       );
     });
 
+    testWidgets('une fois $nom', (tester) async {
+      await lance(tester, QuestionScreen(base: base));
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Appeler le garage ?',
+      );
+      await tester.tap(find.text('Une fois'));
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('captures/une_fois_$nom.png'),
+      );
+    });
+
     testWidgets('jours fixes $nom', (tester) async {
       await lance(tester, QuestionScreen(base: base));
       await tester.enterText(find.byType(TextField).first, 'Hyrox ?');

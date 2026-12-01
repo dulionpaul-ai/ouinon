@@ -219,11 +219,15 @@ class _QuestionsScreenState extends State<QuestionsScreen>
     ];
     final autres = [
       for (final q in _questions)
-        if (!q.enPause && !poseeLe(q, aujourdhui, r(q))) q,
+        if (!q.enPause &&
+            !terminee(q, aujourdhui, r(q)) &&
+            !poseeLe(q, aujourdhui, r(q)))
+          q,
     ];
     final enPause = [
       for (final q in _questions)
-        if (q.enPause) q,
+        // Un pense-bête fait est rangé avec les questions en pause.
+        if (q.enPause || terminee(q, aujourdhui, r(q))) q,
     ];
     final repondues = duJour
         .where((q) => r(q).containsKey(cleJour(aujourdhui)))

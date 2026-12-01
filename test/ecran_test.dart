@@ -167,6 +167,35 @@ void main() {
     expect(find.textContaining('AUJOURD\'HUI · 1 SUR 1'), findsOneWidget);
   });
 
+  testWidgets('un pense-bête pour demain', (tester) async {
+    await lance(tester);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Appeler le garage ?');
+    await tester.ensureVisible(find.text('Une fois'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Une fois'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demain'), findsOneWidget);
+    // Le calendrier s'ouvre en touchant la date.
+    await tester.tap(find.byKey(const ValueKey('le')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('28'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('sam. 28/11'), findsOneWidget);
+    await tester.ensureVisible(find.text('Enregistrer'));
+    await tester.tap(find.text('Enregistrer'));
+    await tester.runAsync(
+      () => Future.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    final q = (await tester.runAsync(base.questions))!.single;
+    expect(q.uneFois, isTrue);
+    expect(q.depart, DateTime(2026, 11, 28));
+    expect(q.jours, Question.tousLesJours);
+  });
+
   testWidgets('une tâche tous les 7 jours, avec son pourquoi', (tester) async {
     await lance(tester);
     await tester.tap(find.byIcon(Icons.add_rounded));

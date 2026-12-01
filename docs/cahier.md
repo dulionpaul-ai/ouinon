@@ -85,3 +85,10 @@ fichier de réglages. Pour mémoire :
     est le vendredi suivant.
 - Dans la liste, « Pas aujourd'hui » : chaque question a aussi ses
   boutons ; la réponse compte pour aujourd'hui.
+
+## Une fois : le pense-bête (1/12/2026, validé par Paul)
+
+- Troisième choix de « Quand » : **Une fois**, avec « Le » (demain par
+  défaut ; toucher ouvre le calendrier) et l'heure.
+- Il sonne ce jour-là avec Fait / Pas fait ; sans « Fait », il revient
+  chaque jour ; fait, il quitte la liste du jour et rejoint « En pause ».

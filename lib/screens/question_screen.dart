@@ -9,8 +9,12 @@ import '../utils/jour.dart';
 
 /// Créer ou modifier une question : le texte, son « pourquoi » (affiché
 /// dans la notification), 2 ou 3 réponses (la meilleure en haut), l'heure,
-/// et « Quand », d'une seule des deux façons : certains jours (aucun : en
-/// pause), ou tous les N jours avec sa prochaine fois.
+/// et « Quand », d'une seule des trois façons : certains jours (aucun : en
+/// pause), tous les N jours avec sa prochaine fois, ou une fois (un
+/// pense-bête, sa date au calendrier).
+/// Les trois façons de « Quand ».
+enum _Mode { jours, tache, uneFois }
+
 class QuestionScreen extends StatefulWidget {
   final Base base;
 
@@ -43,12 +47,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
       TextEditingController(text: r),
   ];
   late int _heure = widget.question?.heure ?? 21 * 60;
-  late bool _tache = widget.question?.tache ?? false;
+  late _Mode _mode = switch (widget.question) {
+    final q? when q.tache => _Mode.tache,
+    final q? when q.uneFois => _Mode.uneFois,
+    _ => _Mode.jours,
+  };
+  bool get _tache => _mode == _Mode.tache;
+
+  /// Le jour d'un pense-bête (par défaut : demain).
+  late DateTime _le = widget.question?.uneFois ?? false
+      ? widget.question!.depart ?? ajouteJours(_aujourdhui, 1)
+      : ajouteJours(_aujourdhui, 1);
 
   /// Certains jours (gardés même en passant par « Tous les N jours »).
-  late int _jours = widget.question?.tache ?? false
-      ? 0
-      : widget.question?.jours ?? 0;
+  late int _jours = _mode == _Mode.jours ? widget.question?.jours ?? 0 : 0;
   late int _intervalle = widget.question?.tache ?? false
       ? widget.question!.intervalle
       : 7;
@@ -107,13 +119,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
       pourquoi: _pourquoi.text.trim(),
       reponses: [for (final c in _reponses) c.text.trim()],
       heure: _heure,
-      jours: _tache ? Question.tousLesJours : _jours,
-      intervalle: _tache ? _intervalle : 0,
-      depart: !_tache
-          ? null
-          : _prochaineChangee || ancienne == null || !ancienne.tache
-          ? _prochaine
-          : ancienne.depart,
+      jours: _mode == _Mode.jours ? _jours : Question.tousLesJours,
+      intervalle: switch (_mode) {
+        _Mode.jours => 0,
+        _Mode.tache => _intervalle,
+        _Mode.uneFois => 1,
+      },
+      depart: switch (_mode) {
+        _Mode.jours => null,
+        _Mode.uneFois => _le,
+        _Mode.tache =>
+          _prochaineChangee || ancienne == null || !ancienne.tache
+              ? _prochaine
+              : ancienne.depart,
+      },
     );
     if (ancienne == null) {
       await widget.base.enregistre(q);
@@ -192,10 +211,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
     }
   }
 
-  String _prochaineFr() {
-    if (_prochaine == _aujourdhui) return 'Aujourd\'hui';
-    if (_prochaine == ajouteJours(_aujourdhui, 1)) return 'Demain';
-    return '${joursCourts[_prochaine.weekday - 1]} ${dateCourte(_prochaine)}';
+  Future<void> _choisitLe() async {
+    final choisie = await showDatePicker(
+      context: context,
+      initialDate: _le.isBefore(_aujourdhui) ? _aujourdhui : _le,
+      firstDate: _aujourdhui,
+      lastDate: ajouteJours(_aujourdhui, 366),
+    );
+    if (choisie != null) setState(() => _le = jourDe(choisie));
+  }
+
+  String _dateFr(DateTime d) {
+    if (d == _aujourdhui) return 'Aujourd\'hui';
+    if (d == ajouteJours(_aujourdhui, 1)) return 'Demain';
+    return '${joursCourts[d.weekday - 1]} ${dateCourte(d)}';
   }
 
   void _ajouteReponse() =>
@@ -309,24 +338,49 @@ class _QuestionScreenState extends State<QuestionScreen> {
               _Titre('Quand'),
               Row(
                 children: [
-                  for (final (texte, tache) in const [
-                    ('Certains jours', false),
-                    ('Tous les N jours', true),
+                  for (final (texte, mode) in const [
+                    ('Certains jours', _Mode.jours),
+                    ('Tous les N jours', _Mode.tache),
+                    ('Une fois', _Mode.uneFois),
                   ])
                     Expanded(
+                      flex: mode == _Mode.uneFois ? 3 : 4,
                       child: Padding(
-                        padding: EdgeInsets.only(left: tache ? 6 : 0),
+                        padding: EdgeInsets.only(
+                          left: mode == _Mode.jours ? 0 : 6,
+                        ),
                         child: _Choix(
                           texte: texte,
-                          choisi: _tache == tache,
-                          onTap: () => setState(() => _tache = tache),
+                          choisi: _mode == mode,
+                          onTap: () => setState(() => _mode = mode),
                         ),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: 12),
-              if (!_tache) ...[
+              if (_mode == _Mode.uneFois)
+                Row(
+                  children: [
+                    const Expanded(child: _Titre('Le', bas: 0)),
+                    OutlinedButton(
+                      key: const ValueKey('le'),
+                      onPressed: _choisitLe,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(150, 44),
+                        side: BorderSide(color: AppTheme.trait),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      child: Text(
+                        _dateFr(_le),
+                        style: TextStyle(fontSize: 16, color: AppTheme.texte),
+                      ),
+                    ),
+                  ],
+                )
+              else if (!_tache) ...[
                 _Titre(joursFr(_jours)),
                 _Jours(
                   jours: _jours,
@@ -376,7 +430,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         ),
                       ),
                       child: Text(
-                        _prochaineFr(),
+                        _dateFr(_prochaine),
                         style: TextStyle(fontSize: 16, color: AppTheme.texte),
                       ),
                     ),
@@ -431,7 +485,8 @@ class _Choix extends StatelessWidget {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 40,
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppTheme.vert.withValues(alpha: choisi ? 0.22 : 0),
@@ -440,9 +495,12 @@ class _Choix extends StatelessWidget {
         ),
         child: Text(
           texte,
-          maxLines: 1,
+          maxLines: 2,
+          textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
+            fontSize: 13,
+            height: 1.1,
             color: choisi ? AppTheme.texte : AppTheme.doux,
             fontWeight: choisi ? FontWeight.w600 : FontWeight.w500,
           ),

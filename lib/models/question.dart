@@ -2,9 +2,10 @@ import '../utils/jour.dart';
 
 /// Une question à suivre : son texte, son « pourquoi », ses 2 ou 3
 /// réponses, l'heure de sa notification, et quand elle revient, d'une
-/// seule des deux façons (Paul, 27/11/2026) : certains jours fixes
-/// (« Hyrox ? » le lundi), ou tous les N jours pour une tâche (arroser
-/// les plantes), qui se recale sur le jour où elle a été faite.
+/// seule des trois façons (Paul, 27/11 et 1/12/2026) : certains jours
+/// fixes (« Hyrox ? » le lundi), tous les N jours pour une tâche (arroser
+/// les plantes), qui se recale sur le jour où elle a été faite, ou une
+/// seule fois (un pense-bête, intervalle 1).
 class Question {
   final int? id;
   final String texte;
@@ -50,8 +51,12 @@ class Question {
     this.depart,
   });
 
-  /// Tous les N jours (sinon : certains jours fixes).
+  /// Tous les N jours.
   bool get tache => intervalle >= 2;
+
+  /// Une seule fois (un pense-bête), le jour [depart] : elle revient chaque
+  /// jour ensuite tant qu'elle n'est pas faite.
+  bool get uneFois => intervalle == 1;
 
   bool get enPause => jours == 0;
 

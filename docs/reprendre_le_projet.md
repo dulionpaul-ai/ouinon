@@ -30,8 +30,8 @@
   N jours (avec « Prochaine fois ») ; répondre dans « Pas aujourd'hui ».
   APK n° 42 envoyé le 27/11/2026.
 - **1/12/2026 (2.0.0+43)** : « Une fois » (pense-bête, date au
-  calendrier). APK pas encore fabriqué : **toujours demander à Paul
-  avant**. Chaque changement part en ligne ; à
+  calendrier). APK n° 43 envoyé le 2/12/2026. Prochain : 2.0.0+44,
+  **toujours demander à Paul avant**. Chaque changement part en ligne ; à
   l'ouverture, tout est renvoyé ; téléphone vide → tout revient. Rien
   n'est supprimé en ligne, sauf une suppression faite dans l'appli.
 

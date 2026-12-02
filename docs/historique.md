@@ -82,3 +82,4 @@ les questions et le bilan pour le coach).
 - Paul : « un pense-bête pour demain à 11 h, renseigné une seule fois ».
   Troisième choix de « Quand » : **Une fois**, date au calendrier.
   Enregistré comme intervalle 1 (pas de changement de base).
+- APK n° 43 (2.0.0+43) envoyé à Paul le 2/12/2026.
